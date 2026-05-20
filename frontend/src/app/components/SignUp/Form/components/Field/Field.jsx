@@ -32,7 +32,7 @@ const Field = ({ label, value, placeholder, onChange, type, error }) => {
             onClick={() => setShowPassword(!showPassword)}
             className="absolute top-0 right-0 bottom-0 flex cursor-pointer items-center px-4 text-gray-300"
           >
-            {showPassword ? <Eye /> : <EyeClosed />}
+            {showPassword ? <Eye aria-label='Hide Password' /> : <EyeClosed aria-label='Show Password' />}
           </button>
         )}
       </div>

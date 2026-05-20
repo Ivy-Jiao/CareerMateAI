@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, test, expect } from 'vitest';
+
+import Field from './Field';
+
+describe('Field', () => {
+  test('renders label and input', () => {
+    render(
+      <Field
+        label="Email"
+        value="alice@email.com"
+        placeholder="Please type your email"
+        type="text"
+      />
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
+	expect(screen.getByRole('textbox')).toHaveAttribute('type','text'); 
+	expect(screen.getByRole('textbox')).toHaveAttribute('placeholder','Please type your email');
+	expect(screen.getByRole('textbox')).toHaveAttribute('value','alice@email.com');
+  });
+
+  test('renders show password button when type is password', async() => {
+	const user = userEvent.setup();
+
+	render(
+		<Field 
+			label="Password"
+			type="password"
+			value="password123"
+		/>
+
+	);
+
+	expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+
+	expect(screen.getByRole('button', { name: 'Show Password' })).toBeInTheDocument();
+
+	await user.click(screen.getByRole('button', { name: 'Show Password' }));
+
+	expect(screen.getByRole('textbox', { name: 'Password'})).toHaveAttribute('type', 'text');
+	expect(screen.getByRole('textbox', { name: 'Password'})).toHaveAttribute('value', 'password123');
+
+	expect(screen.queryByRole('button', { name: 'Show Password' })).not.toBeInTheDocument();
+	expect(screen.getByRole('button', { name: 'Hide Password' })).toBeInTheDocument();
+
+	await user.click(screen.getByRole('button', { name: 'Hide Password' }));
+	expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+	
+	expect(screen.queryByRole('button', { name: 'Hide Password' })).not.toBeInTheDocument();
+  }); 
+
+  test('renders error message', () => {
+	render((
+		<Field 
+			label="Email"
+			type="text"
+			value="alice@email.com"
+			placeholder="Please type your email"
+			error="Invalid email address"
+		/>
+	));
+
+	expect(screen.getByText('Invalid email address')).toBeInTheDocument();
+
+  });
+});
