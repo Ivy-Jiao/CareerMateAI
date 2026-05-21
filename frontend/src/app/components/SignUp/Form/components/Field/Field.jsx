@@ -37,7 +37,11 @@ const Field = ({ label, value, placeholder, onChange, type, error }) => {
         )}
       </div>
       <div className="relative mt-1 text-sm text-red-500">
-        <div className="absolute">{error}</div>
+        {error && (
+          <div className="absolute" role="alert">
+            {error}
+          </div>
+        )}
       </div>
     </div>
   );

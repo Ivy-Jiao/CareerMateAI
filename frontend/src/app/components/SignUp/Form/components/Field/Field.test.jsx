@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, test, expect } from 'vitest';
+import { vi, describe, test, expect } from 'vitest';
 
 import Field from './Field';
 
@@ -9,9 +9,10 @@ describe('Field', () => {
     render(
       <Field
         label="Email"
-        value="alice@email.com"
-        placeholder="Please type your email"
         type="text"
+        value="alice@email.com"
+		onChange={vi.fn()}
+        placeholder="Please type your email"
       />
     );
 
@@ -29,6 +30,7 @@ describe('Field', () => {
 			label="Password"
 			type="password"
 			value="password123"
+			onChange={vi.fn()}
 		/>
 
 	);
@@ -57,12 +59,30 @@ describe('Field', () => {
 			label="Email"
 			type="text"
 			value="alice@email.com"
-			placeholder="Please type your email"
+			onChange={vi.fn()}
+			placeholder="Please type your email"	
 			error="Invalid email address"
 		/>
 	));
 
-	expect(screen.getByText('Invalid email address')).toBeInTheDocument();
-
+	expect(within(screen.getByRole('alert')).getByText('Invalid email address')).toBeInTheDocument();
   });
+
+  test('calls onChange on type in textbox', async() => {
+	const onChange = vi.fn();
+
+	const user = userEvent.setup();
+
+	render(
+		<Field 
+			label="Email"
+			value=""
+			onChange={onChange}
+		/>
+	)
+
+	await user.type(screen.getByRole('textbox', { name:'Email' }), 'alice@email.com');
+
+	expect(onChange).toHaveBeenCalled();
+  })
 });

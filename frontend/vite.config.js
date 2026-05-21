@@ -7,6 +7,7 @@ export default defineConfig({
 	plugin: [react()],
 	test: {
 		environment: 'jsdom',
-		setupFiles: ['./vitest-setup.js']
+		setupFiles: ['./vitest-setup.js'],
+		globals:true,
 	}
 }) 
